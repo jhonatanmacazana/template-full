@@ -82,6 +82,7 @@ export function FormInput<
   placeholder,
   disabled,
   type = "text",
+  autoComplete,
   startAdornment,
   withValidation,
   leftIcon,
@@ -96,6 +97,7 @@ export function FormInput<
   label: string;
   placeholder?: string;
   type?: React.HTMLInputTypeAttribute;
+  autoComplete?: React.HTMLInputAutoCompleteAttribute;
   startAdornment?: string;
   withValidation?: boolean;
   leftIcon?: React.ReactNode;
@@ -127,6 +129,7 @@ export function FormInput<
                     data-error={!!formState.errors[props.name]}
                     placeholder={placeholder}
                     type={type}
+                    autoComplete={autoComplete}
                     max={max}
                     {...field}
                     disabled={disabled}
@@ -154,6 +157,7 @@ export function FormInput<
                   data-error={!!formState.errors[props.name]}
                   placeholder={placeholder}
                   type={type}
+                  autoComplete={autoComplete}
                   max={max}
                   // leftIcon={leftIcon}
                   // rightIcon={rightIcon}

@@ -1,20 +1,13 @@
-import { useRouter } from "@tanstack/react-router";
-import { createContext, use } from "react";
+import { createContext, use, useSyncExternalStore } from "react";
 
-import { setThemeServerFn, type Theme } from "@/lib/theme";
+import { getTheme, setTheme, subscribeTheme, type Theme } from "@/lib/theme";
 
 type ThemeContextVal = { theme: Theme; setTheme: (val: Theme) => void };
-type Props = React.PropsWithChildren<{ theme: Theme }>;
 
 const ThemeContext = createContext<ThemeContextVal | null>(null);
 
-export function ThemeProvider({ children, theme }: Props) {
-  const router = useRouter();
-
-  function setTheme(val: Theme) {
-    setThemeServerFn({ data: val });
-    router.invalidate();
-  }
+export function ThemeProvider({ children }: React.PropsWithChildren) {
+  const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "light" as const);
 
   return <ThemeContext value={{ theme, setTheme }}>{children}</ThemeContext>;
 }

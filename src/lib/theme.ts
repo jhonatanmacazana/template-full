@@ -1,25 +1,24 @@
-import { createServerFn } from "@tanstack/react-start";
-import { getCookie, setCookie } from "@tanstack/react-start/server";
-import { z } from "zod/v4";
-
 const storageKey = "x-theme";
 
-const themes = ["light", "dark"] as const;
-export type Theme = (typeof themes)[number];
+export type Theme = "light" | "dark";
 
-const schema = z.enum(themes);
+const listeners = new Set<() => void>();
 
-export const getThemeServerFn = createServerFn().handler(async () => {
-  const c = getCookie(storageKey);
-  const out = schema.safeParse(c);
-  if (!out.success) {
-    return "light";
-  }
-  return out.data;
-});
+export function getTheme(): Theme {
+  return document.cookie.split("; ").includes(`${storageKey}=dark`) ? "dark" : "light";
+}
 
-export const setThemeServerFn = createServerFn({ method: "POST" })
-  .validator(schema)
-  .handler(async ({ data }) => {
-    setCookie(storageKey, data);
-  });
+export function setTheme(theme: Theme) {
+  document.cookie = `${storageKey}=${theme}; path=/; max-age=31536000; samesite=lax`;
+  listeners.forEach((listener) => listener());
+}
+
+export function subscribeTheme(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Runs before the first paint, the prerendered HTML is always light. */
+export const themeScript = `if (document.cookie.split("; ").includes("${storageKey}=dark")) document.documentElement.className = "dark"`;

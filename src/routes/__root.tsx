@@ -1,9 +1,14 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Outlet,
+  ScriptOnce,
+  Scripts,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import { createMiddleware, createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
+import { createMiddleware } from "@tanstack/react-start";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { evlogErrorHandler } from "evlog/nitro/v3";
 import type { ReactNode } from "react";
@@ -11,23 +16,19 @@ import type { ReactNode } from "react";
 import { ThemeProvider, useTheme } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { auth } from "@/lib/auth";
+import { useSessionSync } from "@/hooks/use-session-sync";
 import { seo } from "@/lib/seo";
-import { getThemeServerFn } from "@/lib/theme";
+import { themeScript } from "@/lib/theme";
 import type { AppRouter } from "@/server/api/root";
 
 import globalsCss from "@/styles/globals.css?url";
-
-const getAuthServerFn = createServerFn({ method: "GET" }).handler(async () => {
-  const webRequest = getRequest();
-  const session = await auth.api.getSession({ headers: webRequest.headers });
-  return { session };
-});
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   trpc: TRPCOptionsProxy<AppRouter>;
 }>()({
+  // Renders the static HTML document, both for the landing page and the SPA shell
+  ssr: true,
   server: {
     middleware: [createMiddleware().server(evlogErrorHandler)],
   },
@@ -50,19 +51,14 @@ export const Route = createRootRouteWithContext<{
       { rel: "icon", href: "/favicon.ico" },
     ],
   }),
-  beforeLoad: async () => {
-    const { session } = await getAuthServerFn();
-    return { session };
-  },
-  loader: () => getThemeServerFn(),
   component: RootComponent,
 });
 
 function RootComponent() {
-  const theme = Route.useLoaderData();
+  useSessionSync();
 
   return (
-    <ThemeProvider theme={theme}>
+    <ThemeProvider>
       <RootDocument>
         <Outlet />
       </RootDocument>
@@ -74,8 +70,9 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   const { theme } = useTheme();
 
   return (
-    <html lang="en" className={theme}>
+    <html lang="en" className={theme} suppressHydrationWarning>
       <head>
+        <ScriptOnce>{themeScript}</ScriptOnce>
         <HeadContent />
       </head>
       <body>

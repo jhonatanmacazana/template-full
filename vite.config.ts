@@ -11,7 +11,12 @@ export default defineConfig({
   },
   plugins: [
     tailwindcss(),
-    tanstackStart({ spa: { enabled: true } }),
+    tanstackStart({
+      // The landing page is static HTML, every other page loads the shell and renders in the browser
+      pages: [{ path: "/" }],
+      prerender: { enabled: true, autoStaticPathsDiscovery: false, crawlLinks: false },
+      spa: { enabled: true, maskPath: "/login" },
+    }),
     nitro({
       experimental: {
         asyncContext: true,
@@ -41,7 +46,12 @@ export default defineConfig({
               dest: "/__server",
             },
             {
-              src: "/(.*)",
+              src: "/",
+              dest: "/index.html",
+            },
+            {
+              // Paths with a file extension are left for the static files
+              src: "/(?!.*\\.\\w+$).+",
               dest: "/_shell.html",
             },
           ],

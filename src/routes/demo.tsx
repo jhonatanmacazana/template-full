@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { noop, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Suspense, useState } from "react";
 
@@ -22,6 +22,10 @@ import { useTRPC } from "@/trpc/react";
 import type { RouterOutputs } from "@/trpc/shared";
 
 export const Route = createFileRoute("/demo")({
+  // Starts fetching when the user hovers a link, without blocking the navigation
+  loader: ({ context }) => {
+    void context.queryClient.query(context.trpc.todo.getAll.queryOptions()).catch(noop);
+  },
   component: DemoPage,
 });
 
