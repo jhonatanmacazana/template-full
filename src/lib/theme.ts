@@ -19,7 +19,7 @@ export const getThemeServerFn = createServerFn().handler(async () => {
 });
 
 export const setThemeServerFn = createServerFn({ method: "POST" })
-  .inputValidator(schema)
+  .validator(schema)
   .handler(async ({ data }) => {
     setCookie(storageKey, data);
   });

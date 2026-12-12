@@ -8,12 +8,12 @@
   "bracketSpacing": true,
   "jsxSingleQuote": false,
   "semi": true,
-  "experimentalTailwindcss": {
+  "sortTailwindcss": {
     "stylesheet": "./src/styles/globals.css",
     "functions": ["clsx", "cn", "cva"]
   },
-  "experimentalSortPackageJson": false,
-  "experimentalSortImports": {
+  "sortPackageJson": false,
+  "sortImports": {
     "internalPattern": ["@/"]
   },
   "ignorePatterns": [".output", "bun.lock", "routeTree.gen.ts", "src/server/db/generated"]
